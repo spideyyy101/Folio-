@@ -63,12 +63,14 @@
      BOOT & SEEDING
      ----------------------------------------------------------------- */
   async function init() {
+    // A signed-in identity provider can expose its stable UID here. Until
+    // Google/Firebase is configured, the app uses its independent local library.
+    const accountId = globalThis.FolioAuth?.getAccountId?.() || 'local';
+    await globalThis.FolioDB.init(accountId);
     state.prefs = globalThis.FolioDB.getPrefs();
     applyAppTheme(state.prefs.appTheme || 'obsidian');
     el.sortSelect.value = state.prefs.sort || 'recent';
     updateLayoutButtons();
-
-    await globalThis.FolioDB.init();
 
     // Keep the website's sample library as a web-only demo. The native
     // Android app starts with a clean local library for the user's own EPUBs.
