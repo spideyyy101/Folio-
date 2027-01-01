@@ -123,6 +123,7 @@
 
     bindEvents();
     render();
+    await connectNativeEpubIntake();
 
     // Silently run real canvas color extraction on local raster covers when served via HTTP
     runBackgroundColorAudit();
@@ -321,6 +322,56 @@
       }
     }
     if (imported > 0) render();
+  }
+
+  /* -----------------------------------------------------------------
+     ANDROID EPUB FILE-OPEN INTEGRATION
+     ----------------------------------------------------------------- */
+  async function connectNativeEpubIntake() {
+    if (!globalThis.Capacitor?.isNativePlatform?.() ||
+        globalThis.Capacitor?.getPlatform?.() !== 'android') return;
+
+    const plugins = globalThis.Capacitor?.Plugins || {};
+    const appPlugin = plugins.App;
+    const filesystem = plugins.Filesystem;
+    if (!appPlugin || !filesystem) {
+      showToast('Folio file-opening services are unavailable. Please update the app.');
+      return;
+    }
+
+    let handling = false;
+    const openIncoming = async url => {
+      if (!url || handling) return;
+      handling = true;
+      try {
+        const result = await filesystem.readFile({ path: url });
+        if (!result?.data) throw new Error('Android could not read this EPUB file.');
+        const binary = atob(result.data);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const name = decodeURIComponent(String(url).split('/').pop()?.split('?')[0] || 'Imported book.epub');
+        const file = new File([bytes], name.toLowerCase().endsWith('.epub') ? name : name + '.epub', {
+          type: 'application/epub+zip',
+        });
+        await importFiles([file]);
+      } catch (error) {
+        console.error('Incoming EPUB error:', error);
+        showToast('Could not open this EPUB: ' + (error.message || 'Unknown file error'));
+      } finally {
+        handling = false;
+      }
+    };
+
+    try {
+      const launch = await appPlugin.getLaunchUrl();
+      if (launch?.url) await openIncoming(launch.url);
+      await appPlugin.addListener('appUrlOpen', event => {
+        if (event?.url) openIncoming(event.url);
+      });
+    } catch (error) {
+      console.error('Could not register Android EPUB handler:', error);
+      showToast('Folio could not register EPUB file opening.');
+    }
   }
 
   /* -----------------------------------------------------------------
