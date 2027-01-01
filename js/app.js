@@ -331,9 +331,8 @@
     if (!globalThis.Capacitor?.isNativePlatform?.() ||
         globalThis.Capacitor?.getPlatform?.() !== 'android') return;
 
-    const plugins = globalThis.Capacitor?.Plugins || {};
-    const appPlugin = plugins.App;
-    const filesystem = plugins.Filesystem;
+    const appPlugin = globalThis.FolioNative?.App;
+    const filesystem = globalThis.FolioNative?.Filesystem;
     if (!appPlugin || !filesystem) {
       showToast('Folio file-opening services are unavailable. Please update the app.');
       return;
