@@ -76,8 +76,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .app-shell {
   display: grid;
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-  height: 100vh;
+  height: 100dvh;
   width: 100vw;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   overflow: hidden;
 }
 
@@ -87,7 +89,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: flex;
   flex-direction: column;
   padding: 20px 14px 16px;
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
   z-index: 30;
   transition: background-color 0.3s var(--ease-smooth), transform 0.32s var(--ease-out-expo);
@@ -404,7 +406,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .main-stage {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
   min-width: 0;
   background:
@@ -1840,6 +1842,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     left: 0;
     top: 0;
     bottom: 0;
+    height: auto;
+    padding-top: calc(20px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     width: 272px;
     transform: translateX(-100%);
     box-shadow: 24px 0 60px rgba(0, 0, 0, 0.6);
