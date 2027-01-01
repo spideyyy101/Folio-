@@ -4,6 +4,14 @@
   "webDir": "www",
   "android": {
     "allowMixedContent": false,
-    "captureInput": false
+    "captureInput": false,
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0e0e10",
+      "overlaysWebView": false
+    }
   }
 }
