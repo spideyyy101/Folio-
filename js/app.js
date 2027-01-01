@@ -122,6 +122,7 @@
         globalThis.FolioDB.savePrefs(p);
       },
     });
+    globalThis.FolioReaderInstance = reader;
 
     bindEvents();
     render();
@@ -481,7 +482,35 @@
   /* -----------------------------------------------------------------
      RENDER VIEWS
      ----------------------------------------------------------------- */
+  /* Screen history, so "back" retraces the library one step at a time */
+  const trail = [];
+  let screen = null;
+  function trackScreen() {
+    const scroller = $('contentScroll');
+    const next = { view: state.activeView, color: state.selectedColorFilter };
+    if (screen && (screen.view !== next.view || screen.color !== next.color)) {
+      trail.push({ ...screen, scroll: scroller.scrollTop });
+      requestAnimationFrame(() => { scroller.scrollTop = 0; });
+    }
+    screen = next;
+  }
+  const folderGone = v => v.startsWith('folder:') && !state.folders.some(f => f.id === v.slice(7));
+  globalThis.FolioNav = {
+    canGoBack: () => trail.some(s => !folderGone(s.view)),
+    back() {
+      let prev = trail.pop();
+      while (prev && folderGone(prev.view)) prev = trail.pop();
+      if (!prev) return;
+      state.activeView = prev.view;
+      state.selectedColorFilter = prev.color;
+      screen = { view: prev.view, color: prev.color };
+      render();
+      requestAnimationFrame(() => { $('contentScroll').scrollTop = prev.scroll; });
+    },
+  };
+
   function render() {
+    trackScreen();
     updateSidebar();
     el.viewBanner.innerHTML = '';
     el.viewContent.innerHTML = '';
