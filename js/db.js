@@ -12,8 +12,8 @@
 
   let dbPromise = null;
   let activeAccountId = 'local';
-  let activeDbName = DB_NAME + '_local';
-  const activePrefsKey = () => PREFS_KEY + '_' + activeAccountId;
+  let activeDbName = DB_NAME;
+  const activePrefsKey = () => activeAccountId === 'local' ? PREFS_KEY : PREFS_KEY + '_' + activeAccountId;
 
   function openDB() {
     if (dbPromise) return dbPromise;
@@ -65,7 +65,7 @@
         if (dbPromise) dbPromise.then(db => db.close()).catch(() => {});
         dbPromise = null;
         activeAccountId = nextAccountId;
-        activeDbName = DB_NAME + '_' + activeAccountId;
+        activeDbName = activeAccountId === 'local' ? DB_NAME : DB_NAME + '_' + activeAccountId;
       }
       try {
         await openDB();
