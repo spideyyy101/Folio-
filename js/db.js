@@ -11,6 +11,9 @@
   const PREFS_KEY = 'folio_prefs_v1';
 
   let dbPromise = null;
+  let activeAccountId = 'local';
+  let activeDbName = DB_NAME;
+  const activePrefsKey = () => activeAccountId === 'local' ? PREFS_KEY : PREFS_KEY + '_' + activeAccountId;
 
   function openDB() {
     if (dbPromise) return dbPromise;
@@ -19,7 +22,7 @@
         reject(new Error('IndexedDB unavailable'));
         return;
       }
-      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      const req = indexedDB.open(activeDbName, DB_VERSION);
       req.onupgradeneeded = e => {
         const db = e.target.result;
         if (!db.objectStoreNames.contains('books')) {
@@ -54,7 +57,16 @@
   }
 
   const FolioDB = {
-    async init() {
+    async init(accountId = 'local') {
+      // A Firebase UID can be passed here later. Each account receives a
+      // physically separate IndexedDB database on this device.
+      const nextAccountId = String(accountId || 'local').replace(/[^a-zA-Z0-9_-]/g, '_');
+      if (nextAccountId !== activeAccountId) {
+        if (dbPromise) dbPromise.then(db => db.close()).catch(() => {});
+        dbPromise = null;
+        activeAccountId = nextAccountId;
+        activeDbName = activeAccountId === 'local' ? DB_NAME : DB_NAME + '_' + activeAccountId;
+      }
       try {
         await openDB();
         return true;
@@ -62,6 +74,10 @@
         console.warn('IndexedDB unavailable, using in-memory session storage:', err);
         return false;
       }
+    },
+
+    getActiveAccountId() {
+      return activeAccountId;
     },
 
     async getAllBooks() {
@@ -152,7 +168,7 @@
         },
       };
       try {
-        const raw = localStorage.getItem(PREFS_KEY);
+        const raw = localStorage.getItem(activePrefsKey());
         if (!raw) return defaults;
         const parsed = JSON.parse(raw);
         return {
@@ -167,7 +183,7 @@
 
     savePrefs(prefs) {
       try {
-        localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+        localStorage.setItem(activePrefsKey(), JSON.stringify(prefs));
       } catch (_) {}
     },
   };

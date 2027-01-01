@@ -63,33 +63,43 @@
      BOOT & SEEDING
      ----------------------------------------------------------------- */
   async function init() {
+    // A signed-in identity provider can expose its stable UID here. Until
+    // Google/Firebase is configured, the app uses its independent local library.
+    const accountId = globalThis.FolioAuth?.getAccountId?.() || 'local';
+    await globalThis.FolioDB.init(accountId);
     state.prefs = globalThis.FolioDB.getPrefs();
     applyAppTheme(state.prefs.appTheme || 'obsidian');
     el.sortSelect.value = state.prefs.sort || 'recent';
     updateLayoutButtons();
 
-    await globalThis.FolioDB.init();
-
-    // Load sample dataset cache for immediate fallback & first-time seeding
-    const starter = globalThis.FolioSamples.createStarterDataset();
-    state.sampleChapters = starter.chaptersByBook;
+    // Keep the website's sample library as a web-only demo. The native
+    // Android app starts with a clean local library for the user's own EPUBs.
+    const isNativeAndroid = !!(
+      globalThis.Capacitor?.isNativePlatform?.() &&
+      globalThis.Capacitor?.getPlatform?.() === 'android'
+    );
 
     let books = await globalThis.FolioDB.getAllBooks();
     let folders = await globalThis.FolioDB.getAllFolders();
 
-    if (!state.prefs.seeded && books.length === 0) {
-      books = starter.books;
-      folders = starter.folders;
-      for (const b of books) await globalThis.FolioDB.saveBook(b);
-      for (const [bookId, chs] of Object.entries(starter.chaptersByBook)) {
-        await globalThis.FolioDB.saveChapters(bookId, chs);
+    if (!isNativeAndroid) {
+      const starter = globalThis.FolioSamples.createStarterDataset();
+      state.sampleChapters = starter.chaptersByBook;
+
+      if (!state.prefs.seeded && books.length === 0) {
+        books = starter.books;
+        folders = starter.folders;
+        for (const b of books) await globalThis.FolioDB.saveBook(b);
+        for (const [bookId, chs] of Object.entries(starter.chaptersByBook)) {
+          await globalThis.FolioDB.saveChapters(bookId, chs);
+        }
+        for (const f of folders) await globalThis.FolioDB.saveFolder(f);
+        for (const [bookId, ann] of Object.entries(starter.annotationsByBook)) {
+          await globalThis.FolioDB.saveAnnotations(bookId, ann);
+        }
+        state.prefs.seeded = true;
+        globalThis.FolioDB.savePrefs(state.prefs);
       }
-      for (const f of folders) await globalThis.FolioDB.saveFolder(f);
-      for (const [bookId, ann] of Object.entries(starter.annotationsByBook)) {
-        await globalThis.FolioDB.saveAnnotations(bookId, ann);
-      }
-      state.prefs.seeded = true;
-      globalThis.FolioDB.savePrefs(state.prefs);
     }
 
     state.books = books;
@@ -112,9 +122,11 @@
         globalThis.FolioDB.savePrefs(p);
       },
     });
+    globalThis.FolioReaderInstance = reader;
 
     bindEvents();
     render();
+    await connectNativeEpubIntake();
 
     // Silently run real canvas color extraction on local raster covers when served via HTTP
     runBackgroundColorAudit();
@@ -316,6 +328,55 @@
   }
 
   /* -----------------------------------------------------------------
+     ANDROID EPUB FILE-OPEN INTEGRATION
+     ----------------------------------------------------------------- */
+  async function connectNativeEpubIntake() {
+    if (!globalThis.Capacitor?.isNativePlatform?.() ||
+        globalThis.Capacitor?.getPlatform?.() !== 'android') return;
+
+    const appPlugin = globalThis.FolioNative?.App;
+    const filesystem = globalThis.FolioNative?.Filesystem;
+    if (!appPlugin || !filesystem) {
+      showToast('Folio file-opening services are unavailable. Please update the app.');
+      return;
+    }
+
+    let handling = false;
+    const openIncoming = async url => {
+      if (!url || handling) return;
+      handling = true;
+      try {
+        const result = await filesystem.readFile({ path: url });
+        if (!result?.data) throw new Error('Android could not read this EPUB file.');
+        const binary = atob(result.data);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const name = decodeURIComponent(String(url).split('/').pop()?.split('?')[0] || 'Imported book.epub');
+        const file = new File([bytes], name.toLowerCase().endsWith('.epub') ? name : name + '.epub', {
+          type: 'application/epub+zip',
+        });
+        await importFiles([file]);
+      } catch (error) {
+        console.error('Incoming EPUB error:', error);
+        showToast('Could not open this EPUB: ' + (error.message || 'Unknown file error'));
+      } finally {
+        handling = false;
+      }
+    };
+
+    try {
+      const launch = await appPlugin.getLaunchUrl();
+      if (launch?.url) await openIncoming(launch.url);
+      await appPlugin.addListener('appUrlOpen', event => {
+        if (event?.url) openIncoming(event.url);
+      });
+    } catch (error) {
+      console.error('Could not register Android EPUB handler:', error);
+      showToast('Folio could not register EPUB file opening.');
+    }
+  }
+
+  /* -----------------------------------------------------------------
      FILTERING, SORTING & COUNTS
      ----------------------------------------------------------------- */
   function getFilteredBooks(baseBooks) {
@@ -421,7 +482,35 @@
   /* -----------------------------------------------------------------
      RENDER VIEWS
      ----------------------------------------------------------------- */
+  /* Screen history, so "back" retraces the library one step at a time */
+  const trail = [];
+  let screen = null;
+  function trackScreen() {
+    const scroller = $('contentScroll');
+    const next = { view: state.activeView, color: state.selectedColorFilter };
+    if (screen && (screen.view !== next.view || screen.color !== next.color)) {
+      trail.push({ ...screen, scroll: scroller.scrollTop });
+      requestAnimationFrame(() => { scroller.scrollTop = 0; });
+    }
+    screen = next;
+  }
+  const folderGone = v => v.startsWith('folder:') && !state.folders.some(f => f.id === v.slice(7));
+  globalThis.FolioNav = {
+    canGoBack: () => trail.some(s => !folderGone(s.view)),
+    back() {
+      let prev = trail.pop();
+      while (prev && folderGone(prev.view)) prev = trail.pop();
+      if (!prev) return;
+      state.activeView = prev.view;
+      state.selectedColorFilter = prev.color;
+      screen = { view: prev.view, color: prev.color };
+      render();
+      requestAnimationFrame(() => { $('contentScroll').scrollTop = prev.scroll; });
+    },
+  };
+
   function render() {
+    trackScreen();
     updateSidebar();
     el.viewBanner.innerHTML = '';
     el.viewContent.innerHTML = '';

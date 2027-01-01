@@ -46,6 +46,7 @@
       this.annotations = { bookmarks: [], highlights: [] };
 
       this.chapterIndex = 0;
+      this.chapterBackStack = [];
       this.currentPage = 0;
       this.totalPages = 1;
       this.pagesPerView = 1;
@@ -359,6 +360,7 @@
       }
       this.book = book;
       this.chapters = chapters;
+      this.chapterBackStack = [];
       this.annotations = await global.FolioDB.getAnnotations(book.id);
 
       this.chapterIndex = Math.max(0, Math.min(chapters.length - 1, book.lastChapter || 0));
@@ -383,6 +385,7 @@
 
     close() {
       if (!this.isOpen) return;
+      this.chapterBackStack = [];
       this._commitActiveTurn();
       this.stopTts();
       this._saveProgressNow();
@@ -820,8 +823,26 @@
       }
     }
 
+    canGoBackChapter() {
+      return this.isOpen && this.chapterBackStack.length > 0;
+    }
+
+    backChapter() {
+      if (!this.canGoBackChapter()) return false;
+      const previous = this.chapterBackStack.pop();
+      this._renderChapter(previous.index, previous.ratio);
+      this.closeDrawer();
+      return true;
+    }
+
     goToChapter(index, ratio = 0, highlightQuery = '') {
       if (index < 0 || index >= this.chapters.length) return;
+      if (this.isOpen && index !== this.chapterIndex) {
+        this.chapterBackStack.push({
+          index: this.chapterIndex,
+          ratio: this._chapterRatio(),
+        });
+      }
       this._renderChapter(index, ratio, highlightQuery);
       this.closeDrawer();
     }

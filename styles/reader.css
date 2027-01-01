@@ -52,19 +52,19 @@
 
 .reader-topbar {
   top: 0;
-  height: 58px;
+  height: calc(58px + env(safe-area-inset-top, 0px));
   border-bottom: 1px solid var(--reader-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 18px;
+  padding: env(safe-area-inset-top, 0px) 18px 0;
   gap: 12px;
 }
 
 .reader-bottombar {
   bottom: 0;
   border-top: 1px solid var(--reader-border);
-  padding: 12px 24px 14px;
+  padding: 12px 24px calc(14px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -129,7 +129,7 @@
   font-weight: 500;
   transition: background-color 0.16s, color 0.16s;
 }
-.reader-icon-btn svg { width: 18px; height: 18px; }
+.reader-icon-btn svg { width: 20px; height: 20px; }
 .reader-icon-btn:hover {
   background: rgba(128, 128, 128, 0.13);
   color: var(--reader-ink);
@@ -1057,4 +1057,29 @@
   width: 13px;
   height: 13px;
   color: var(--reader-accent);
+}
+
+
+/* =====================================================================
+   FOLIO PHONE CONTROL LEGIBILITY FIXES
+   ===================================================================== */
+.reader-chapter-subtitle { font-size: 13px; }
+.reader-icon-btn { font-size: 14.5px; }
+.reader-icon-btn svg { width: 22px; height: 22px; }
+.reader-aa-btn { font-size: 17px; }
+.toc-item { font-size: 15px; }
+.drawer-tab { font-size: 14px; }
+.reader-pill-btn svg { width: 15px; height: 15px; }
+
+@media (max-width: 640px) {
+  .drawer-header { padding: 12px 10px; gap: 4px; }
+  .drawer-tabs { gap: 2px; }
+  .drawer-tab { padding: 6px 8px; }
+  .reader-topbar { padding-left: 8px; padding-right: 8px; gap: 6px; }
+  .reader-bottombar button { white-space: nowrap; }
+  .reader-bottombar { padding-left: 14px; padding-right: 14px; }
+  .reader-meta-row { flex-wrap: wrap; justify-content: center; row-gap: 8px; column-gap: 6px; }
+  .reader-page-counter { order: -1; width: 100%; text-align: center; white-space: nowrap; }
+  .reader-quick-toggles { gap: 4px; }
+  .reader-bottombar .reader-pill-btn { padding-left: 8px; padding-right: 8px; }
 }

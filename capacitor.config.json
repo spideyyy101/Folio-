@@ -1,0 +1,17 @@
+{
+  "appId": "com.sonalmirani.folio",
+  "appName": "Folio",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0e0e10",
+      "overlaysWebView": false
+    }
+  }
+}
