@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folio — Personal Library &amp; Reader</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23151518'/%3E%3Cpath d='M8 9.5C8 8.67 8.67 8 9.5 8H15c1.1 0 2 .9 2 2v13.5c0-.83-.67-1.5-1.5-1.5H9.5c-.83 0-1.5-.67-1.5-1.5V9.5z' fill='none' stroke='%23d4a564' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpath d='M24 9.5c0-.83-.67-1.5-1.5-1.5H17c-1.1 0-2 .9-2 2v13.5c0-.83.67-1.5 1.5-1.5h6c.83 0 1.5-.67 1.5-1.5V9.5z' fill='none' stroke='%23d4a564' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <!-- Optional editorial webfonts; gracefully falls back to refined system fonts offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/app.css" />
+  <link rel="stylesheet" href="styles/reader.css" />
+</head>
+<body>
+  <!-- Subtle tactile grain layer for depth on dark surfaces -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Hidden file input for importing real .epub files -->
+  <input type="file" id="epubFileInput" accept=".epub,application/epub+zip" multiple hidden />
+
+  <!-- Main Library Shell -->
+  <div class="app-shell" id="appShell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Library navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <path d="M5 7.5C5 6.67 5.67 6 6.5 6H11.5C12.88 6 14 7.12 14 8.5V22C14 21.17 13.33 20.5 12.5 20.5H6.5C5.67 20.5 5 19.83 5 19V7.5Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+            <path d="M23 7.5C23 6.67 22.33 6 21.5 6H16.5C15.12 6 14 7.12 14 8.5V22C14 21.17 14.67 20.5 15.5 20.5H21.5C22.33 20.5 23 19.83 23 19V7.5Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+            <path d="M8.5 10.5H11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+            <path d="M8.5 13.8H11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.45"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-name">Folio</span>
+          <span class="brand-sub">Personal Library</span>
+        </div>
+        <button class="icon-btn sidebar-close-btn" id="sidebarCloseBtn" title="Close sidebar" aria-label="Close sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <button class="btn-import" id="importEpubBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V4m0 0-4 4m4-4 4 4"/>
+          <path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/>
+        </svg>
+        <span>Import EPUB</span>
+      </button>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <div class="nav-group-label">Library</div>
+          <button class="nav-item active" data-view="all">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span class="nav-label">All Books</span>
+            <span class="nav-count" id="countAll">0</span>
+          </button>
+          <button class="nav-item" data-view="reading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span class="nav-label">Reading</span>
+            <span class="nav-count" id="countReading">0</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Smart Shelves</div>
+          <button class="nav-item" data-view="authors">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="nav-label">Authors</span>
+            <span class="nav-count" id="countAuthors">0</span>
+          </button>
+          <button class="nav-item" data-view="series">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a1 1 0 0 1 1-1h3v16H5a1 1 0 0 1-1-1Z"/><path d="M10 19V4a1 1 0 0 1 1-1h3v17h-3a1 1 0 0 1-1-1Z"/><path d="M16.2 19.2 14.5 6.8a1 1 0 0 1 .9-1.1l2.9-.4a1 1 0 0 1 1.1.9l1.7 12.4a1 1 0 0 1-.9 1.1l-2.9.4a1 1 0 0 1-1.1-.9Z"/></svg>
+            <span class="nav-label">Series</span>
+            <span class="nav-count" id="countSeries">0</span>
+          </button>
+          <button class="nav-item" data-view="colors">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.2" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1.2" fill="currentColor"/><path d="M12 2a10 10 0 0 0 0 20c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.83-.44-1.12a1.65 1.65 0 0 1 1.24-2.75h2A5.55 5.55 0 0 0 22 10.9C22 5.95 17.52 2 12 2Z"/></svg>
+            <span class="nav-label">By Color</span>
+            <span class="nav-count" id="countColors">0</span>
+          </button>
+        </div>
+
+        <div class="nav-group nav-folders">
+          <div class="nav-group-header">
+            <span class="nav-group-label">Folders</span>
+            <button class="icon-btn-xs" id="newFolderBtn" title="Create folder" aria-label="Create new folder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          <div id="folderNavList" class="folder-nav-list"></div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="theme-switcher" role="group" aria-label="App theme">
+          <button class="theme-chip active" data-theme-choice="obsidian" title="Obsidian Dark">
+            <span class="swatch swatch-obsidian"></span>
+            <span>Dark</span>
+          </button>
+          <button class="theme-chip" data-theme-choice="midnight" title="Midnight OLED">
+            <span class="swatch swatch-midnight"></span>
+            <span>OLED</span>
+          </button>
+          <button class="theme-chip" data-theme-choice="sepia" title="Warm Sepia">
+            <span class="swatch swatch-sepia"></span>
+            <span>Sepia</span>
+          </button>
+          <button class="theme-chip" data-theme-choice="ivory" title="Daylight Ivory">
+            <span class="swatch swatch-ivory"></span>
+            <span>Light</span>
+          </button>
+        </div>
+        <div class="library-stats-mini" id="libraryStatsMini"></div>
+      </div>
+    </aside>
+
+    <!-- Mobile backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Content -->
+    <main class="main-stage" id="mainStage">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h12"/></svg>
+          </button>
+          <div class="topbar-heading-wrap">
+            <h1 class="topbar-title" id="viewTitle">All Books</h1>
+            <span class="topbar-subtitle" id="viewSubtitle">Curated automatically</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="text" id="librarySearchInput" placeholder="Search books, authors, colors…" autocomplete="off" />
+            <button class="search-clear" id="searchClearBtn" aria-label="Clear search" hidden>&times;</button>
+          </div>
+
+          <div class="sort-wrap">
+            <select id="sortSelect" aria-label="Sort books">
+              <option value="recent">Recent</option>
+              <option value="title">Title A–Z</option>
+              <option value="author">Author</option>
+              <option value="color">Color Hue</option>
+              <option value="progress">Progress</option>
+            </select>
+          </div>
+
+          <div class="view-mode-toggle" role="group" aria-label="Display mode">
+            <button class="vm-btn active" data-layout="shelf" title="Gallery Shelves" aria-label="Gallery Shelves">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="4" width="5" height="14" rx="1"/><rect x="9.5" y="4" width="5" height="14" rx="1"/><rect x="16" y="4" width="5" height="14" rx="1"/><path d="M2.5 20h19"/></svg>
+            </button>
+            <button class="vm-btn" data-layout="grid" title="Cover Grid" aria-label="Cover Grid">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="8" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </button>
+            <button class="vm-btn" data-layout="list" title="Editorial List" aria-label="Editorial List">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>
+            </button>
+            <button class="vm-btn" data-layout="spine" title="Bookcase Spines" aria-label="Bookcase Spines">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="9.5" y="6" width="4" height="14" rx="1"/><rect x="16" y="3" width="4.5" height="17" rx="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic scrollable content container -->
+      <section class="content-scroll" id="contentScroll">
+        <div id="viewBanner"></div>
+        <div id="viewContent"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Global Drag & Drop EPUB Overlay -->
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+    <div class="drop-overlay-card">
+      <div class="drop-icon-ring">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V4m0 0-4 4m4-4 4 4"/>
+          <path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/>
+        </svg>
+      </div>
+      <h2>Drop your EPUB files here</h2>
+      <p>Folio automatically extracts covers, detects authors &amp; series, and sorts each book by color.</p>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MEDIA-365-INSPIRED DISTRACTION-FREE READER                          -->
+  <!-- =================================================================== -->
+  <div class="reader-overlay" id="readerOverlay" aria-hidden="true">
+    <!-- Subtle brightness/dimness layer -->
+    <div class="reader-dim-layer" id="readerDimLayer"></div>
+
+    <!-- Top Chrome -->
+    <header class="reader-topbar" id="readerTopbar">
+      <div class="reader-topbar-left">
+        <button class="reader-icon-btn" id="readerBackBtn" title="Back to library (Esc)" aria-label="Back to library">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span class="hide-sm">Library</span>
+        </button>
+        <div class="reader-title-meta">
+          <div class="reader-book-title" id="readerBookTitle">Book Title</div>
+          <div class="reader-chapter-subtitle" id="readerChapterSubtitle">Chapter 1</div>
+        </div>
+      </div>
+
+      <div class="reader-topbar-right">
+        <button class="reader-icon-btn" id="readerSearchBtn" title="Search in book (Ctrl+F)" aria-label="Search in book">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="reader-icon-btn" id="readerTtsBtn" title="Read aloud" aria-label="Read aloud">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button class="reader-icon-btn" id="readerBookmarkBtn" title="Bookmark page (B)" aria-label="Toggle bookmark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button class="reader-icon-btn" id="readerTocBtn" title="Contents, Bookmarks & Notes (T)" aria-label="Open book drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </button>
+        <button class="reader-icon-btn reader-aa-btn" id="readerAaBtn" title="Typography & Reading Settings" aria-label="Typography settings">
+          <span>Aa</span>
+        </button>
+        <button class="reader-icon-btn hide-sm" id="readerFullscreenBtn" title="Fullscreen (F)" aria-label="Toggle fullscreen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Reading Canvas -->
+    <div class="reader-stage" id="readerStage">
+      <!-- Subtle ambient edge hints / clickable turn zones -->
+      <button class="reader-edge-nav prev" id="readerPrevEdge" aria-label="Previous page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button class="reader-edge-nav next" id="readerNextEdge" aria-label="Next page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+
+      <!-- The Physical Book Page Frame -->
+      <div class="reader-book-shell" id="readerBookShell">
+        <div class="reader-spine-shadow" id="readerSpineShadow" aria-hidden="true"></div>
+
+        <!-- Running header inside page frame -->
+        <div class="reader-running-header" id="readerRunningHeader">
+          <span id="runningHeaderLeft"></span>
+          <span id="runningHeaderRight"></span>
+        </div>
+
+        <!-- Viewport holding paginated columns or scroll content -->
+        <div class="reader-viewport" id="readerViewport">
+          <div class="reader-pages-track" id="readerPagesTrack">
+            <article class="reader-prose" id="readerProse"></article>
+          </div>
+        </div>
+
+        <!-- GPU-accelerated 3D page-turn animation layer -->
+        <div class="page-turn-fx" id="pageTurnFx" aria-hidden="true"></div>
+
+        <!-- Running footer inside page frame -->
+        <div class="reader-running-footer" id="readerRunningFooter">
+          <span id="runningFooterLeft"></span>
+          <span id="runningFooterRight"></span>
+        </div>
+      </div>
+
+      <!-- Mini floating selection toolbar for Highlights & Notes -->
+      <div class="highlight-toolbar" id="highlightToolbar" hidden>
+        <button class="hl-dot amber" data-hl="amber" title="Highlight Amber"></button>
+        <button class="hl-dot sage" data-hl="sage" title="Highlight Sage"></button>
+        <button class="hl-dot cobalt" data-hl="cobalt" title="Highlight Cobalt"></button>
+        <button class="hl-dot rose" data-hl="rose" title="Highlight Rose"></button>
+        <span class="hl-sep"></span>
+        <button class="hl-action" id="hlNoteBtn" title="Add note">Note</button>
+        <button class="hl-action" id="hlCopyBtn" title="Copy quote">Copy</button>
+      </div>
+    </div>
+
+    <!-- Sleek floating status pill shown when reader chrome is hidden -->
+    <div class="reader-floating-pill" id="readerFloatingPill" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span id="fpClock">12:00</span>
+      <span class="fp-sep"></span>
+      <span id="fpProgress">0%</span>
+      <span class="fp-sep"></span>
+      <span id="fpPage">1 / 1</span>
+    </div>
+
+    <!-- Bottom Chrome -->
+    <footer class="reader-bottombar" id="readerBottombar">
+      <div class="reader-progress-row">
+        <span class="reader-pct-badge" id="readerPctLabel">0%</span>
+        <div class="reader-scrubber-wrap" id="readerScrubberWrap">
+          <div class="reader-chapter-ticks" id="readerChapterTicks"></div>
+          <input type="range" min="0" max="1000" value="0" class="reader-scrubber" id="readerScrubber" aria-label="Reading progress" />
+          <div class="reader-scrub-tooltip" id="readerScrubTooltip" hidden></div>
+        </div>
+        <span class="reader-eta-badge" id="readerEtaLabel">~1 min left</span>
+      </div>
+      <div class="reader-meta-row">
+        <button class="reader-pill-btn" id="readerChapterPrevBtn" title="Previous chapter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg>
+          <span>Prev Ch.</span>
+        </button>
+        <div class="reader-page-counter" id="readerPageCounter">Page 1 of 1</div>
+        <div class="reader-quick-toggles">
+          <button class="reader-pill-btn" id="readerSpreadToggle" title="Switch page layout">
+            <span id="readerSpreadLabel">Auto</span>
+          </button>
+          <button class="reader-pill-btn" id="readerTurnModeQuick" title="Cycle page turn motion">
+            <span id="readerTurnModeLabel">Smooth Flip</span>
+          </button>
+          <button class="reader-pill-btn" id="readerChapterNextBtn" title="Next chapter">
+            <span>Next Ch.</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m13 7 5 5-5 5M6 7l5 5-5 5"/></svg>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Floating TTS Bar when Read Aloud is active -->
+    <div class="tts-bar" id="ttsBar" hidden>
+      <button class="tts-btn" id="ttsPlayPauseBtn" aria-label="Pause or resume reading aloud">Pause</button>
+      <select id="ttsRateSelect" aria-label="Speech speed">
+        <option value="0.85">0.85×</option>
+        <option value="1" selected>1.0×</option>
+        <option value="1.15">1.15×</option>
+        <option value="1.35">1.35×</option>
+        <option value="1.6">1.6×</option>
+      </select>
+      <span class="tts-status" id="ttsStatus">Reading chapter aloud…</span>
+      <button class="tts-close" id="ttsCloseBtn" aria-label="Stop reading aloud">&times;</button>
+    </div>
+
+    <!-- Typography & Settings Popover (Aa) -->
+    <div class="reader-popover" id="readerAaPopover" hidden>
+      <div class="popover-section">
+        <div class="popover-label">Reading Theme</div>
+        <div class="reader-theme-grid">
+          <button class="r-theme-opt" data-rtheme="obsidian">
+            <span class="r-swatch obsidian">Aa</span><span>Obsidian</span>
+          </button>
+          <button class="r-theme-opt" data-rtheme="midnight">
+            <span class="r-swatch midnight">Aa</span><span>Midnight</span>
+          </button>
+          <button class="r-theme-opt" data-rtheme="sepia">
+            <span class="r-swatch sepia">Aa</span><span>Sepia</span>
+          </button>
+          <button class="r-theme-opt" data-rtheme="ivory">
+            <span class="r-swatch ivory">Aa</span><span>Ivory</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="popover-section">
+        <div class="popover-label-row">
+          <span class="popover-label">Brightness</span>
+          <span class="popover-val" id="brightnessVal">100%</span>
+        </div>
+        <input type="range" min="35" max="100" value="100" id="brightnessSlider" class="popover-slider" />
+      </div>
+
+      <div class="popover-section">
+        <div class="popover-label">Typeface</div>
+        <div class="seg-grid four">
+          <button class="seg-opt" data-rfont="serif" style="font-family: 'Newsreader', Georgia, serif">Serif</button>
+          <button class="seg-opt" data-rfont="classic" style="font-family: 'Cormorant Garamond', 'Palatino Linotype', serif">Classic</button>
+          <button class="seg-opt" data-rfont="sans" style="font-family: 'Inter', system-ui, sans-serif">Sans</button>
+          <button class="seg-opt" data-rfont="mono" style="font-family: ui-monospace, monospace">Mono</button>
+        </div>
+      </div>
+
+      <div class="popover-section">
+        <div class="popover-label-row">
+          <span class="popover-label">Font Size</span>
+          <span class="popover-val" id="fontSizeVal">18px</span>
+        </div>
+        <div class="stepper-row">
+          <button class="stepper-btn" id="fontDecBtn">A−</button>
+          <input type="range" min="14" max="28" step="1" value="18" id="fontSizeSlider" class="popover-slider" />
+          <button class="stepper-btn" id="fontIncBtn">A+</button>
+        </div>
+      </div>
+
+      <div class="popover-section dual-cols">
+        <div>
+          <div class="popover-label">Line Space</div>
+          <div class="seg-grid three">
+            <button class="seg-opt" data-rline="1.48">Tight</button>
+            <button class="seg-opt" data-rline="1.68">Normal</button>
+            <button class="seg-opt" data-rline="1.9">Airy</button>
+          </div>
+        </div>
+        <div>
+          <div class="popover-label">Margins</div>
+          <div class="seg-grid three">
+            <button class="seg-opt" data-rmargin="narrow">Wide</button>
+            <button class="seg-opt" data-rmargin="balanced">Cozy</button>
+            <button class="seg-opt" data-rmargin="wide">Narrow</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="popover-section dual-cols">
+        <div>
+          <div class="popover-label">Alignment</div>
+          <div class="seg-grid two">
+            <button class="seg-opt" data-ralign="left">Left</button>
+            <button class="seg-opt" data-ralign="justify">Justify</button>
+          </div>
+        </div>
+        <div>
+          <div class="popover-label">Pages</div>
+          <div class="seg-grid three">
+            <button class="seg-opt" data-rspread="auto">Auto</button>
+            <button class="seg-opt" data-rspread="single">1</button>
+            <button class="seg-opt" data-rspread="dual">2</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="popover-section">
+        <div class="popover-label">Page Turn Motion</div>
+        <div class="seg-grid five">
+          <button class="seg-opt" data-rturn="flip">Flip</button>
+          <button class="seg-opt" data-rturn="slide">Slide</button>
+          <button class="seg-opt" data-rturn="fade">Fade</button>
+          <button class="seg-opt" data-rturn="none">Cut</button>
+          <button class="seg-opt" data-rturn="scroll">Scroll</button>
+        </div>
+      </div>
+
+      <div class="popover-section" id="turnSpeedSection">
+        <div class="popover-label-row">
+          <span class="popover-label">Turn Speed</span>
+          <span class="popover-val" id="turnSpeedVal">Smooth</span>
+        </div>
+        <div class="seg-grid three">
+          <button class="seg-opt" data-rspeed="200">Snappy</button>
+          <button class="seg-opt" data-rspeed="290">Smooth</button>
+          <button class="seg-opt" data-rspeed="430">Gentle</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide-out Book Drawer (Contents, Bookmarks, Highlights, Search) -->
+    <aside class="reader-drawer" id="readerDrawer" aria-hidden="true">
+      <div class="drawer-header">
+        <div class="drawer-tabs" role="tablist">
+          <button class="drawer-tab active" data-dtab="toc">Contents</button>
+          <button class="drawer-tab" data-dtab="bookmarks">Marks</button>
+          <button class="drawer-tab" data-dtab="highlights">Notes</button>
+          <button class="drawer-tab" data-dtab="search">Search</button>
+        </div>
+        <button class="reader-icon-btn" id="readerDrawerClose" aria-label="Close drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="readerDrawerBody"></div>
+    </aside>
+  </div>
+
+  <!-- Generic Modal Container -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- Context Menu -->
+  <div class="context-menu" id="contextMenu" hidden></div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <!-- Scripts (ordered cleanly for zero-build file:// & HTTP compatibility) -->
+  <script src="js/zip.js"></script>
+  <script src="js/intelligence.js"></script>
+  <script src="js/epub.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/sample-books.js"></script>
+  <script src="js/reader.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

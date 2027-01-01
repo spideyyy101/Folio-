@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="gsky" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#6b4a16"/>
+      <stop offset="32%" stop-color="#c99532"/>
+      <stop offset="62%" stop-color="#e5b853"/>
+      <stop offset="100%" stop-color="#7c5215"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.62" cy="0.32" r="0.38">
+      <stop offset="0%" stop-color="#fff4d1" stop-opacity="0.95"/>
+      <stop offset="28%" stop-color="#f7ca68" stop-opacity="0.62"/>
+      <stop offset="68%" stop-color="#c98e27" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#784f14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dune1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d79b36"/>
+      <stop offset="100%" stop-color="#8b5a19"/>
+    </linearGradient>
+    <linearGradient id="dune2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8b856"/>
+      <stop offset="55%" stop-color="#b57a22"/>
+      <stop offset="100%" stop-color="#5d390d"/>
+    </linearGradient>
+    <linearGradient id="dune3" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#6f4614"/>
+      <stop offset="100%" stop-color="#2c1905"/>
+    </linearGradient>
+    <filter id="gtex">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02 0.05" numOctaves="4" seed="42"/>
+      <feColorMatrix type="matrix" values="0.9 0 0 0 0.1  0 0.72 0 0 0.06  0 0 0.25 0 0.01  0 0 0 0.16 0"/>
+    </filter>
+    <filter id="glowS" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#gsky)"/>
+  <rect width="600" height="900" fill="url(#sun)"/>
+  <rect width="600" height="900" filter="url(#gtex)" opacity="0.45"/>
+
+  <!-- Soft golden hour sun disc -->
+  <circle cx="372" cy="288" r="56" fill="#fff2c8" opacity="0.55" filter="url(#glowS)"/>
+  <circle cx="372" cy="288" r="34" fill="#fff7dd" opacity="0.82"/>
+
+  <!-- Faint cartographic compass rose traced across the sky & sand -->
+  <g transform="translate(300 455)" fill="none" stroke="#fff0c4" opacity="0.32">
+    <circle r="176" stroke-width="1"/>
+    <circle r="160" stroke-width="0.65" stroke-dasharray="2 7"/>
+    <circle r="92" stroke-width="0.8"/>
+    <line x1="0" y1="-215" x2="0" y2="215" stroke-width="0.8"/>
+    <line x1="-215" y1="0" x2="215" y2="0" stroke-width="0.8"/>
+    <line x1="-148" y1="-148" x2="148" y2="148" stroke-width="0.55"/>
+    <line x1="148" y1="-148" x2="-148" y2="148" stroke-width="0.55"/>
+    <!-- 8-point compass star -->
+    <path d="M0 -132 L16 -16 L132 0 L16 16 L0 132 L-16 16 L-132 0 L-16 -16 Z" fill="#fff1c2" fill-opacity="0.16" stroke-width="1.1"/>
+    <path d="M0 -74 L12 -12 L74 0 L12 12 L0 74 L-12 12 L-74 0 L-12 -12 Z" transform="rotate(45)" stroke-width="0.8"/>
+  </g>
+
+  <!-- Sweeping desert dunes with strong ridge contrast -->
+  <path d="M0 545 Q 150 475 305 538 T 600 500 L600 900 L0 900 Z" fill="url(#dune1)"/>
+  <path d="M0 545 Q 150 475 305 538 T 600 500" fill="none" stroke="#ffe49e" stroke-width="1.8" opacity="0.45"/>
+
+  <path d="M0 618 Q 200 562 390 640 T 600 595 L600 900 L0 900 Z" fill="url(#dune2)"/>
+  <!-- Shadow side of sweeping main dune -->
+  <path d="M390 640 Q 490 680 600 660 L600 900 L265 900 Q 332 762 390 640 Z" fill="#6b420f" opacity="0.52"/>
+  <path d="M0 618 Q 200 562 390 640" fill="none" stroke="#ffebb3" stroke-width="2" opacity="0.55"/>
+
+  <!-- Foreground dark ochre ridge -->
+  <path d="M0 744 Q 140 690 296 764 T 600 726 L600 900 L0 900 Z" fill="url(#dune3)"/>
+  <path d="M0 744 Q 140 690 296 764 T 600 726" fill="none" stroke="#eab956" stroke-width="1.4" opacity="0.38"/>
+
+  <!-- Subtle compass linework traced in the sand foreground -->
+  <g transform="translate(260 778) scale(1 0.32)" fill="none" stroke="#f5cb6e" opacity="0.32">
+    <circle r="118" stroke-width="1.4"/>
+    <circle r="76" stroke-width="1"/>
+    <line x1="-140" y1="0" x2="140" y2="0" stroke-width="1"/>
+    <line x1="0" y1="-140" x2="0" y2="140" stroke-width="1"/>
+  </g>
+</svg>

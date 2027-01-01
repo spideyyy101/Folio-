@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="vsky" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#170b2b"/>
+      <stop offset="35%" stop-color="#3c1e66"/>
+      <stop offset="68%" stop-color="#693c98"/>
+      <stop offset="100%" stop-color="#160c26"/>
+    </linearGradient>
+    <radialGradient id="haze" cx="0.52" cy="0.44" r="0.46">
+      <stop offset="0%" stop-color="#d7b8f8" stop-opacity="0.48"/>
+      <stop offset="38%" stop-color="#8b5cc2" stop-opacity="0.32"/>
+      <stop offset="76%" stop-color="#36195a" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#140923" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#321852"/>
+      <stop offset="100%" stop-color="#0f071a"/>
+    </linearGradient>
+    <filter id="blurLg" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="tex">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018 0.04" numOctaves="4" seed="19"/>
+      <feColorMatrix type="matrix" values="0.45 0 0 0 0.08  0 0.25 0 0 0.04  0 0 0.85 0 0.14  0 0 0 0.16 0"/>
+    </filter>
+    <filter id="fine">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.85  0 0 0 0 0.72  0 0 0 0 1  0 0 0 0.06 0"/>
+    </filter>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#vsky)"/>
+  <rect width="600" height="900" filter="url(#tex)" opacity="0.5"/>
+  <rect width="600" height="900" fill="url(#haze)"/>
+
+  <!-- Concentric acoustic light ripples -->
+  <g fill="none" stroke="#e4ccf9" transform="translate(310 385)">
+    <circle r="34" stroke-width="2" opacity="0.65"/>
+    <circle r="68" stroke-width="1.4" opacity="0.5"/>
+    <circle r="108" stroke-width="1.1" opacity="0.38"/>
+    <circle r="152" stroke-width="0.95" opacity="0.28"/>
+    <circle r="204" stroke-width="0.8" opacity="0.2"/>
+    <circle r="262" stroke-width="0.65" opacity="0.14"/>
+    <circle r="326" stroke-width="0.55" opacity="0.09"/>
+  </g>
+  <circle cx="310" cy="385" r="22" fill="#f3e6ff" opacity="0.4" filter="url(#blurLg)"/>
+  <circle cx="310" cy="385" r="6" fill="#fff5ff" opacity="0.9"/>
+
+  <!-- Soft lavender dusk mist bands -->
+  <g opacity="0.28" filter="url(#blurLg)">
+    <ellipse cx="220" cy="585" rx="280" ry="38" fill="#c79cf2"/>
+    <ellipse cx="440" cy="610" rx="240" ry="30" fill="#9a6ad6"/>
+  </g>
+
+  <!-- Minimalist architectural skyline silhouette -->
+  <path d="M0 640 L0 598 L42 598 L42 618 L76 618 L76 560 L122 560 L122 596 L154 596 L154 540 L204 540 L204 606 L252 606 L252 574 L288 574 L288 618 L342 618 L342 552 L392 552 L392 592 L436 592 L436 568 L486 568 L486 604 L538 604 L538 578 L600 578 L600 640 Z" fill="#1e0d33"/>
+
+  <!-- Tiny warm distant window glints -->
+  <g fill="#f0d5b8" opacity="0.65">
+    <rect x="88" y="578" width="4" height="6"/><rect x="102" y="592" width="4" height="6"/>
+    <rect x="168" y="558" width="4" height="5"/><rect x="184" y="574" width="4" height="5"/>
+    <rect x="356" y="568" width="4" height="6"/><rect x="372" y="582" width="4" height="5"/>
+    <rect x="452" y="584" width="4" height="5"/><rect x="556" y="596" width="4" height="5"/>
+  </g>
+
+  <!-- Reflective wet rooftop/water plane -->
+  <rect x="0" y="640" width="600" height="260" fill="url(#water)"/>
+  <g stroke="#d5b3f7" fill="none" opacity="0.22">
+    <ellipse cx="310" cy="640" rx="180" ry="18" stroke-width="1"/>
+    <ellipse cx="310" cy="640" rx="260" ry="30" stroke-width="0.8"/>
+    <line x1="168" y1="665" x2="176" y2="665" stroke-width="1.4" opacity="0.7"/>
+    <line x1="290" y1="690" x2="330" y2="690" stroke-width="1.6" opacity="0.8"/>
+    <line x1="264" y1="726" x2="356" y2="726" stroke-width="1.3" opacity="0.6"/>
+    <line x1="242" y1="770" x2="378" y2="770" stroke-width="1.1" opacity="0.4"/>
+    <line x1="220" y1="818" x2="400" y2="818" stroke-width="0.9" opacity="0.28"/>
+  </g>
+
+  <!-- Reflected glow column -->
+  <path d="M276 640 L344 640 L368 880 L252 880 Z" fill="#c79cf2" opacity="0.12" filter="url(#blurLg)"/>
+
+  <!-- Stars -->
+  <g fill="#f5ebff" opacity="0.7">
+    <circle cx="88" cy="112" r="1.4"/><circle cx="176" cy="84" r="1.1"/>
+    <circle cx="264" cy="144" r="1.5"/><circle cx="412" cy="96" r="1.3"/>
+    <circle cx="518" cy="138" r="1.6"/><circle cx="122" cy="242" r="1.0"/>
+    <circle cx="484" cy="226" r="1.2"/><circle cx="332" cy="72" r="1.1"/>
+  </g>
+  <rect width="600" height="900" filter="url(#fine)" opacity="0.5"/>
+</svg>

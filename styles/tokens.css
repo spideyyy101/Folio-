@@ -1,0 +1,207 @@
+/* =====================================================================
+   FOLIO — Design Tokens & Theme Palettes
+   Default theme: Obsidian (Warm Archival Dark)
+   ===================================================================== */
+
+:root {
+  /* Font families */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Radii */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.25, 0.8, 0.25, 1);
+
+  /* Layout */
+  --sidebar-w: 256px;
+  --topbar-h: 72px;
+
+  /* Default Obsidian (Warm Dark) Palette */
+  --bg-canvas: #0e0e10;
+  --bg-sidebar: #131316;
+  --bg-elevated: #1a1a1f;
+  --bg-surface: #212127;
+  --bg-surface-hover: #292931;
+  --bg-glass: rgba(18, 18, 22, 0.84);
+
+  --border-subtle: rgba(255, 248, 236, 0.065);
+  --border-default: rgba(255, 248, 236, 0.11);
+  --border-strong: rgba(255, 248, 236, 0.20);
+
+  --text-primary: #f2eee6;
+  --text-secondary: #a8a298;
+  --text-muted: #706b63;
+  --text-inverse: #141210;
+
+  --accent: #d4a564;
+  --accent-hover: #e2b97e;
+  --accent-soft: rgba(212, 165, 100, 0.13);
+  --accent-border: rgba(212, 165, 100, 0.35);
+
+  --danger: #d96b6b;
+  --danger-soft: rgba(217, 107, 107, 0.14);
+
+  --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-book: 0 18px 34px -12px rgba(0, 0, 0, 0.78), 0 4px 10px rgba(0, 0, 0, 0.45);
+  --shadow-book-hover: 0 26px 46px -12px rgba(0, 0, 0, 0.85), 0 8px 18px rgba(0, 0, 0, 0.5);
+  --shadow-popover: 0 24px 60px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px var(--border-default);
+
+  --grain-opacity: 0.028;
+
+  /* Reader surface (defaults match Obsidian) */
+  --reader-bg: #111113;
+  --reader-paper: #161619;
+  --reader-ink: #e9e4da;
+  --reader-ink-muted: #8f897f;
+  --reader-chrome: rgba(20, 20, 23, 0.9);
+  --reader-border: rgba(255, 248, 236, 0.075);
+  --reader-spine: rgba(0, 0, 0, 0.45);
+  --reader-page-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+}
+
+/* Midnight OLED Theme */
+[data-theme="midnight"] {
+  --bg-canvas: #050608;
+  --bg-sidebar: #0a0b0e;
+  --bg-elevated: #111318;
+  --bg-surface: #171a22;
+  --bg-surface-hover: #1f232e;
+  --bg-glass: rgba(10, 11, 14, 0.88);
+  --border-subtle: rgba(210, 224, 255, 0.06);
+  --border-default: rgba(210, 224, 255, 0.11);
+  --border-strong: rgba(210, 224, 255, 0.22);
+  --text-primary: #eaeef7;
+  --text-secondary: #9aa3b4;
+  --text-muted: #616979;
+  --accent: #a6b9e6;
+  --accent-hover: #c1d0f2;
+  --accent-soft: rgba(166, 185, 230, 0.13);
+  --accent-border: rgba(166, 185, 230, 0.34);
+  --grain-opacity: 0.02;
+}
+
+/* Warm Sepia Theme */
+[data-theme="sepia"] {
+  --bg-canvas: #ede3cf;
+  --bg-sidebar: #e5d8be;
+  --bg-elevated: #f6eedc;
+  --bg-surface: #e9dec6;
+  --bg-surface-hover: #dfd2b6;
+  --bg-glass: rgba(235, 224, 200, 0.88);
+  --border-subtle: rgba(65, 45, 24, 0.09);
+  --border-default: rgba(65, 45, 24, 0.15);
+  --border-strong: rgba(65, 45, 24, 0.26);
+  --text-primary: #2a2016;
+  --text-secondary: #5f4e3c;
+  --text-muted: #8b765f;
+  --text-inverse: #faf4e6;
+  --accent: #9b5c22;
+  --accent-hover: #7e4817;
+  --accent-soft: rgba(155, 92, 34, 0.12);
+  --accent-border: rgba(155, 92, 34, 0.32);
+  --shadow-card: 0 10px 28px -12px rgba(68, 48, 22, 0.22), 0 2px 6px rgba(68, 48, 22, 0.08);
+  --shadow-book: 0 16px 30px -12px rgba(55, 38, 16, 0.36), 0 4px 10px rgba(55, 38, 16, 0.16);
+  --shadow-book-hover: 0 24px 40px -12px rgba(55, 38, 16, 0.44), 0 8px 18px rgba(55, 38, 16, 0.2);
+  --shadow-popover: 0 24px 60px -14px rgba(52, 36, 16, 0.32), 0 0 0 1px var(--border-default);
+  --grain-opacity: 0.032;
+}
+
+/* Daylight Ivory Theme */
+[data-theme="ivory"] {
+  --bg-canvas: #f7f5f0;
+  --bg-sidebar: #efece5;
+  --bg-elevated: #ffffff;
+  --bg-surface: #ece8df;
+  --bg-surface-hover: #e3ded3;
+  --bg-glass: rgba(247, 245, 240, 0.88);
+  --border-subtle: rgba(28, 25, 20, 0.07);
+  --border-default: rgba(28, 25, 20, 0.12);
+  --border-strong: rgba(28, 25, 20, 0.22);
+  --text-primary: #1a1815;
+  --text-secondary: #5e5a52;
+  --text-muted: #8b867d;
+  --text-inverse: #faf8f4;
+  --accent: #a66a2e;
+  --accent-hover: #8a5520;
+  --accent-soft: rgba(166, 106, 46, 0.11);
+  --accent-border: rgba(166, 106, 46, 0.3);
+  --shadow-card: 0 10px 26px -12px rgba(28, 25, 20, 0.12), 0 2px 6px rgba(28, 25, 20, 0.05);
+  --shadow-book: 0 16px 32px -12px rgba(28, 25, 20, 0.24), 0 4px 10px rgba(28, 25, 20, 0.1);
+  --shadow-book-hover: 0 24px 44px -12px rgba(28, 25, 20, 0.32), 0 8px 18px rgba(28, 25, 20, 0.12);
+  --shadow-popover: 0 24px 60px -14px rgba(28, 25, 20, 0.2), 0 0 0 1px var(--border-default);
+  --grain-opacity: 0.015;
+}
+
+/* Reader-specific independent theme tokens */
+.reader-overlay[data-rtheme="obsidian"] {
+  --reader-bg: #101012;
+  --reader-paper: #16161a;
+  --reader-ink: #e8e2d7;
+  --reader-ink-muted: #8d877d;
+  --reader-chrome: rgba(20, 20, 24, 0.92);
+  --reader-border: rgba(255, 248, 236, 0.08);
+  --reader-spine: rgba(0, 0, 0, 0.42);
+  --reader-accent: #d4a564;
+  --reader-page-shadow: 0 32px 90px rgba(0, 0, 0, 0.68);
+  --hl-amber: rgba(212, 165, 100, 0.30);
+  --hl-sage: rgba(114, 178, 134, 0.28);
+  --hl-cobalt: rgba(105, 152, 224, 0.28);
+  --hl-rose: rgba(219, 118, 132, 0.28);
+}
+
+.reader-overlay[data-rtheme="midnight"] {
+  --reader-bg: #020305;
+  --reader-paper: #07090d;
+  --reader-ink: #d4dae6;
+  --reader-ink-muted: #6c7484;
+  --reader-chrome: rgba(8, 10, 14, 0.94);
+  --reader-border: rgba(210, 224, 255, 0.08);
+  --reader-spine: rgba(0, 0, 0, 0.62);
+  --reader-accent: #a6b9e6;
+  --reader-page-shadow: 0 32px 90px rgba(0, 0, 0, 0.85);
+  --hl-amber: rgba(212, 165, 100, 0.26);
+  --hl-sage: rgba(114, 178, 134, 0.24);
+  --hl-cobalt: rgba(116, 160, 235, 0.28);
+  --hl-rose: rgba(219, 118, 132, 0.24);
+}
+
+.reader-overlay[data-rtheme="sepia"] {
+  --reader-bg: #e7dbc2;
+  --reader-paper: #f4ebd7;
+  --reader-ink: #2b2116;
+  --reader-ink-muted: #826d55;
+  --reader-chrome: rgba(242, 232, 210, 0.94);
+  --reader-border: rgba(65, 45, 24, 0.12);
+  --reader-spine: rgba(84, 60, 32, 0.16);
+  --reader-accent: #9b5c22;
+  --reader-page-shadow: 0 28px 70px rgba(68, 48, 22, 0.22);
+  --hl-amber: rgba(226, 164, 62, 0.34);
+  --hl-sage: rgba(94, 168, 116, 0.28);
+  --hl-cobalt: rgba(78, 134, 210, 0.26);
+  --hl-rose: rgba(214, 102, 120, 0.26);
+}
+
+.reader-overlay[data-rtheme="ivory"] {
+  --reader-bg: #eeebe4;
+  --reader-paper: #fcfbf8;
+  --reader-ink: #1e1c18;
+  --reader-ink-muted: #7f796e;
+  --reader-chrome: rgba(252, 250, 246, 0.94);
+  --reader-border: rgba(28, 25, 20, 0.09);
+  --reader-spine: rgba(28, 25, 20, 0.11);
+  --reader-accent: #a66a2e;
+  --reader-page-shadow: 0 26px 70px rgba(28, 25, 20, 0.16);
+  --hl-amber: rgba(235, 179, 76, 0.35);
+  --hl-sage: rgba(92, 175, 120, 0.28);
+  --hl-cobalt: rgba(82, 140, 224, 0.24);
+  --hl-rose: rgba(222, 108, 128, 0.26);
+}

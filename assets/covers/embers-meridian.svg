@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="sky" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#2b080d"/>
+      <stop offset="32%" stop-color="#6b151e"/>
+      <stop offset="60%" stop-color="#a8282b"/>
+      <stop offset="82%" stop-color="#4e1017"/>
+      <stop offset="100%" stop-color="#140507"/>
+    </linearGradient>
+    <radialGradient id="corona" cx="0.5" cy="0.39" r="0.38">
+      <stop offset="0%" stop-color="#ffdcb0" stop-opacity="0.95"/>
+      <stop offset="18%" stop-color="#f2844b" stop-opacity="0.72"/>
+      <stop offset="42%" stop-color="#be2a2f" stop-opacity="0.45"/>
+      <stop offset="78%" stop-color="#5d111a" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#200508" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mist" cx="0.5" cy="0.72" r="0.55">
+      <stop offset="0%" stop-color="#d44d39" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#7c1922" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#120406" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" stitchTiles="stitch" result="n"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.85  0 0 0 0 0.5  0 0 0 0 0.4  0 0 0 0.08 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="canvasTex">
+      <feTurbulence type="fractalNoise" baseFrequency="0.015 0.035" numOctaves="4" seed="7"/>
+      <feColorMatrix type="matrix" values="0.9 0 0 0 0.1  0 0.25 0 0 0.02  0 0 0.22 0 0.02  0 0 0 0.16 0"/>
+    </filter>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#sky)"/>
+  <rect width="600" height="900" filter="url(#canvasTex)" opacity="0.55"/>
+  <rect width="600" height="900" fill="url(#corona)"/>
+
+  <!-- Fine meridian rings echoing the series -->
+  <g stroke="#f4c794" fill="none" opacity="0.24">
+    <circle cx="300" cy="350" r="196" stroke-width="1"/>
+    <circle cx="300" cy="350" r="248" stroke-width="0.75" stroke-dasharray="3 9"/>
+    <ellipse cx="300" cy="350" rx="285" ry="96" transform="rotate(-18 300 350)" stroke-width="1"/>
+    <ellipse cx="300" cy="350" rx="260" ry="70" transform="rotate(24 300 350)" stroke-width="0.7"/>
+    <line x1="300" y1="60" x2="300" y2="660" stroke-width="0.6" opacity="0.5"/>
+  </g>
+
+  <!-- Eclipse halo & dark moon -->
+  <circle cx="300" cy="350" r="88" fill="#ffb87a" opacity="0.45" filter="url(#glow)"/>
+  <circle cx="300" cy="350" r="76" fill="none" stroke="#ffe0b5" stroke-width="3.2" opacity="0.9" filter="url(#soft)"/>
+  <circle cx="300" cy="350" r="74" fill="#1b0608"/>
+  <path d="M 232 320 A 74 74 0 0 1 368 380" fill="none" stroke="#ffd2a1" stroke-width="2" opacity="0.65"/>
+
+  <!-- Cloud streaks -->
+  <g opacity="0.22" filter="url(#glow)">
+    <ellipse cx="140" cy="460" rx="210" ry="26" fill="#e86f4c"/>
+    <ellipse cx="480" cy="510" rx="220" ry="22" fill="#d94e3f"/>
+    <ellipse cx="300" cy="600" rx="340" ry="50" fill="#b42a2e"/>
+  </g>
+
+  <!-- Distant jagged ridges -->
+  <path d="M0 645 L58 612 L112 630 L176 588 L235 616 L296 574 L352 606 L418 564 L484 608 L542 586 L600 626 L600 900 L0 900 Z" fill="#3a0a10"/>
+  <rect width="600" height="900" fill="url(#mist)"/>
+  <!-- Mid ridge -->
+  <path d="M0 706 L74 662 L144 692 L224 646 L298 678 L384 636 L456 672 L530 644 L600 688 L600 900 L0 900 Z" fill="#24060a"/>
+  <!-- Foreground obsidian silhouette -->
+  <path d="M0 778 L88 742 L176 766 L262 728 L334 762 L430 718 L518 756 L600 732 L600 900 L0 900 Z" fill="#100305"/>
+  <!-- Faint ember rim light -->
+  <path d="M224 646 L298 678 L384 636 L456 672" fill="none" stroke="#e46848" stroke-width="1.2" opacity="0.45"/>
+
+  <!-- Drifting embers -->
+  <g fill="#ffd098">
+    <circle cx="168" cy="596" r="2.2" opacity="0.8"/>
+    <circle cx="204" cy="542" r="1.6" opacity="0.65"/>
+    <circle cx="248" cy="614" r="1.8" opacity="0.72"/>
+    <circle cx="348" cy="558" r="2.4" opacity="0.85"/>
+    <circle cx="386" cy="492" r="1.5" opacity="0.6"/>
+    <circle cx="426" cy="602" r="2.1" opacity="0.78"/>
+    <circle cx="122" cy="508" r="1.4" opacity="0.5"/>
+    <circle cx="468" cy="442" r="1.8" opacity="0.58"/>
+    <circle cx="282" cy="472" r="1.6" opacity="0.7"/>
+    <circle cx="318" cy="656" r="2.0" opacity="0.75"/>
+    <circle cx="152" cy="680" r="1.5" opacity="0.6"/>
+    <circle cx="446" cy="686" r="1.7" opacity="0.65"/>
+  </g>
+  <rect width="600" height="900" filter="url(#grain)" opacity="0.55"/>
+</svg>
