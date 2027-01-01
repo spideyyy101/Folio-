@@ -52,19 +52,19 @@
 
 .reader-topbar {
   top: 0;
-  height: 58px;
+  height: calc(58px + env(safe-area-inset-top, 0px));
   border-bottom: 1px solid var(--reader-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 18px;
+  padding: env(safe-area-inset-top, 0px) 18px 0;
   gap: 12px;
 }
 
 .reader-bottombar {
   bottom: 0;
   border-top: 1px solid var(--reader-border);
-  padding: 12px 24px 14px;
+  padding: 12px 24px calc(14px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   gap: 9px;
