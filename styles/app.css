@@ -2092,3 +2092,62 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .acrylic-shelf-stage { padding: 4px 2px 8px; }
   .acrylic-book-item { flex: 0 0 134px; width: 134px; }
 }
+
+
+/* =====================================================================
+   FOLIO PHONE LIST + LEGIBILITY FIXES
+   ===================================================================== */
+
+/* Slightly enlarge secondary UI labels and commonly used controls. */
+.nav-item svg { width: 18px; height: 18px; }
+.btn-import svg { width: 18px; height: 18px; }
+.icon-btn svg { width: 21px; height: 21px; }
+.icon-btn-xs svg { width: 16px; height: 16px; }
+.vm-btn svg { width: 17px; height: 17px; }
+.shelf-arrow-btn svg { width: 17px; height: 17px; }
+
+/* Improve metadata legibility without changing book-reading typography. */
+.list-title { font-size: 16px; }
+.list-series { font-size: 13px; }
+.list-author { font-size: 14.5px; }
+.list-color-pill { font-size: 13.5px; }
+.list-progress { font-size: 13px; }
+.list-time { font-size: 13.5px; }
+.book-sub-row { font-size: 12.5px; }
+.acrylic-shelf-subtitle,
+.acrylic-shelf-count { font-size: 13.5px; }
+
+/* Phone list view: cover | title, author and progress | menu. */
+@media (max-width: 640px) {
+  .book-list-row {
+    grid-template-columns: 44px minmax(0, 1fr) 32px;
+    grid-template-areas:
+      "cover title menu"
+      "cover author menu"
+      "cover progress menu";
+    column-gap: 12px;
+    row-gap: 3px;
+    padding: 12px;
+  }
+  .book-list-row > .list-cover { grid-area: cover; align-self: start; }
+  .book-list-row > :nth-child(2) { grid-area: title; min-width: 0; }
+  .book-list-row > .list-author { grid-area: author; }
+  .book-list-row > .list-progress {
+    grid-area: progress;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  .book-list-row > .list-progress .progress-track { width: 70px; }
+  .book-list-row > .icon-btn-xs { grid-area: menu; }
+  .book-list-row > .list-color-col,
+  .book-list-row > .list-time { display: none; }
+  .list-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.3;
+  }
+  .acrylic-shelf-subtitle { display: none; }
+}
