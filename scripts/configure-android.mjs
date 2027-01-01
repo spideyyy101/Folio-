@@ -8,7 +8,7 @@ if (xml.includes('com.sonalmirani.folio.EPUB_OPEN')) {
   process.exit(0);
 }
 
-const activityMatch = xml.match(/<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>/);
+const activityMatch = xml.match(/<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>/);
 if (!activityMatch || activityMatch.index == null) {
   throw new Error('Could not locate the Capacitor MainActivity in AndroidManifest.xml');
 }
@@ -18,6 +18,7 @@ if (activityClose < 0) {
   throw new Error('Could not locate the MainActivity closing tag.');
 }
 
+const newline = String.fromCharCode(10);
 const filters = [
   '            <!-- com.sonalmirani.folio.EPUB_OPEN -->',
   '            <intent-filter>',
@@ -33,14 +34,14 @@ const filters = [
   '            <intent-filter>',
   '                <action android:name="android.intent.action.VIEW" />',
   '                <category android:name="android.intent.category.DEFAULT" />',
-  '                <data android:scheme="content" android:mimeType="application/octet-stream" android:pathPattern=".*\\\\.epub" />',
+  '                <data android:scheme="content" android:mimeType="application/octet-stream" android:pathPattern=".*\\.epub" />',
   '            </intent-filter>',
   '            <intent-filter>',
   '                <action android:name="android.intent.action.VIEW" />',
   '                <category android:name="android.intent.category.DEFAULT" />',
-  '                <data android:scheme="file" android:mimeType="application/octet-stream" android:pathPattern=".*\\\\.epub" />',
+  '                <data android:scheme="file" android:mimeType="application/octet-stream" android:pathPattern=".*\\.epub" />',
   '            </intent-filter>',
-].join('\\n') + '\\n';
+].join(newline) + newline;
 
 xml = xml.slice(0, activityClose) + filters + xml.slice(activityClose);
 await writeFile(manifestUrl, xml, 'utf8');
