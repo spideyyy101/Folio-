@@ -129,7 +129,7 @@
   font-weight: 500;
   transition: background-color 0.16s, color 0.16s;
 }
-.reader-icon-btn svg { width: 18px; height: 18px; }
+.reader-icon-btn svg { width: 20px; height: 20px; }
 .reader-icon-btn:hover {
   background: rgba(128, 128, 128, 0.13);
   color: var(--reader-ink);
