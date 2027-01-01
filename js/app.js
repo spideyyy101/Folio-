@@ -70,26 +70,34 @@
 
     await globalThis.FolioDB.init();
 
-    // Load sample dataset cache for immediate fallback & first-time seeding
-    const starter = globalThis.FolioSamples.createStarterDataset();
-    state.sampleChapters = starter.chaptersByBook;
+    // Keep the website's sample library as a web-only demo. The native
+    // Android app starts with a clean local library for the user's own EPUBs.
+    const isNativeAndroid = !!(
+      globalThis.Capacitor?.isNativePlatform?.() &&
+      globalThis.Capacitor?.getPlatform?.() === 'android'
+    );
 
     let books = await globalThis.FolioDB.getAllBooks();
     let folders = await globalThis.FolioDB.getAllFolders();
 
-    if (!state.prefs.seeded && books.length === 0) {
-      books = starter.books;
-      folders = starter.folders;
-      for (const b of books) await globalThis.FolioDB.saveBook(b);
-      for (const [bookId, chs] of Object.entries(starter.chaptersByBook)) {
-        await globalThis.FolioDB.saveChapters(bookId, chs);
+    if (!isNativeAndroid) {
+      const starter = globalThis.FolioSamples.createStarterDataset();
+      state.sampleChapters = starter.chaptersByBook;
+
+      if (!state.prefs.seeded && books.length === 0) {
+        books = starter.books;
+        folders = starter.folders;
+        for (const b of books) await globalThis.FolioDB.saveBook(b);
+        for (const [bookId, chs] of Object.entries(starter.chaptersByBook)) {
+          await globalThis.FolioDB.saveChapters(bookId, chs);
+        }
+        for (const f of folders) await globalThis.FolioDB.saveFolder(f);
+        for (const [bookId, ann] of Object.entries(starter.annotationsByBook)) {
+          await globalThis.FolioDB.saveAnnotations(bookId, ann);
+        }
+        state.prefs.seeded = true;
+        globalThis.FolioDB.savePrefs(state.prefs);
       }
-      for (const f of folders) await globalThis.FolioDB.saveFolder(f);
-      for (const [bookId, ann] of Object.entries(starter.annotationsByBook)) {
-        await globalThis.FolioDB.saveAnnotations(bookId, ann);
-      }
-      state.prefs.seeded = true;
-      globalThis.FolioDB.savePrefs(state.prefs);
     }
 
     state.books = books;
